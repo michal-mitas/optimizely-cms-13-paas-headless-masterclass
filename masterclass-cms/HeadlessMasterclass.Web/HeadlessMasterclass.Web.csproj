@@ -1,8 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>74cbd058-7674-44d3-aaae-fe14beabeaeb</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,8 +14,9 @@
   </ItemGroup>
   
   <ItemGroup>
-    <PackageReference Include="EPiServer.CMS" Version="13.5.0" />
-    <PackageReference Include="EPiServer.Cms.UI.AspNetIdentity" Version="13.5.0" />
+    <PackageReference Include="EPiServer.CMS" Version="13.6.0" />
+    <PackageReference Include="EPiServer.OptimizelyIdentity" Version="13.6.0" />
+    <PackageReference Include="Optimizely.Graph.Cms" Version="13.6.0" />
   </ItemGroup>
   
   <ItemGroup>

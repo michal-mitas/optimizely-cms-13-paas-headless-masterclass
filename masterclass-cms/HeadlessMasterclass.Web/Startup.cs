@@ -1,7 +1,7 @@
-using EPiServer.Cms.UI.AspNetIdentity;
 using EPiServer.DependencyInjection;
 using EPiServer.Scheduler;
 using EPiServer.Web.Routing;
+using Optimizely.Graph.DependencyInjection;
 
 namespace HeadlessMasterclass.Web;
 
@@ -11,15 +11,14 @@ public class Startup(IWebHostEnvironment webHostingEnvironment)
     {
         if (webHostingEnvironment.IsDevelopment())
         {
-            AppDomain.CurrentDomain.SetData("DataDirectory", Path.Combine(webHostingEnvironment.ContentRootPath, "App_Data"));
-
             services.Configure<SchedulerOptions>(options => options.Enabled = false);
         }
 
+        services.AddOptimizelyIdentity(useAsDefault: true);
+
         services
-            .AddCmsAspNetIdentity<ApplicationUser>()
             .AddCms()
-            .AddAdminUserRegistration()
+            .AddContentGraph()
             .AddEmbeddedLocalization<Startup>();
     }
 
