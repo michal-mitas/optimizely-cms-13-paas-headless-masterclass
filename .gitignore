@@ -1,0 +1,8 @@
+# Editor and OS files. Each project folder has its own .gitignore for build
+# output; this one covers the repository root and masterclass-cms/, where
+# Visual Studio keeps its .vs/ folder next to the solution file.
+.vs/
+.idea/
+*.user
+.DS_Store
+Thumbs.db
