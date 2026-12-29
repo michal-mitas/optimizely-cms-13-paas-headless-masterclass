@@ -12,6 +12,7 @@ Every part of the masterclass that adds code has its own branch here, so you can
 | Part | Branch | Article |
 |---|---|---|
 | 3 | [`003-creating-empty-cms-project`](https://github.com/michal-mitas/optimizely-cms-13-paas-headless-masterclass/tree/003-creating-empty-cms-project) | [Creating an empty CMS 13 project](https://www.michalmitas.com/optimizely/cms-13/headless-masterclass/creating-empty-cms-13-project) |
+| 4 | [`004-deployment-vercel-dxp`](https://github.com/michal-mitas/optimizely-cms-13-paas-headless-masterclass/tree/004-deployment-vercel-dxp) | [Deploying to Vercel and DXP](https://www.michalmitas.com/optimizely/cms-13/headless-masterclass/deployment-vercel-dxp) |
 
 Parts 1 and 2 have no code. New parts are added to this table as they're published.
 
