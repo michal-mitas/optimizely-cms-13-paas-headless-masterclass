@@ -1,0 +1,77 @@
+name: Deploy CMS to DXP Integration
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'masterclass-cms/**'
+      - '.github/workflows/deploy-cms-integration.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_PATH: ./masterclass-cms/HeadlessMasterclass.Web
+  DOTNET_VERSION: "10.0.x"
+  DXP_ENVIRONMENT: Integration
+  APP_NAME: headlessmasterclass.cms.app
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      packageName: ${{ env.APP_NAME }}.${{ steps.setVersion.outputs.version }}.nupkg
+    steps:
+      - name: Generate a version number
+        id: setVersion
+        shell: pwsh
+        run: |
+          $version = Get-Date -Format "yyyyMMddHHmmss"
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+
+  build:
+    runs-on: ubuntu-latest
+    needs: version
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish the CMS
+        working-directory: ${{ env.PROJECT_PATH }}
+        run: dotnet publish -c Release -o ${{ runner.temp }}/publish
+
+      - name: Create the deployment package
+        working-directory: ${{ runner.temp }}/publish
+        run: zip -qr ${{ runner.temp }}/${{ needs.version.outputs.packageName }} .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.version.outputs.packageName }}
+          path: ${{ runner.temp }}/${{ needs.version.outputs.packageName }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [version, build]
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.version.outputs.packageName }}
+
+      - name: Upload the package and deploy it to DXP
+        shell: pwsh
+        env:
+          DXP_PROJECT_ID: ${{ secrets.DXP_PROJECT_ID }}
+          DXP_API_KEY: ${{ secrets.DXP_API_KEY }}
+          DXP_API_SECRET: ${{ secrets.DXP_API_SECRET }}
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module -Name EpiCloud -Scope CurrentUser -Force
+          Connect-EpiCloud -ProjectId $env:DXP_PROJECT_ID -ClientKey $env:DXP_API_KEY -ClientSecret $env:DXP_API_SECRET
+          $sasUrl = Get-EpiDeploymentPackageLocation
+          Add-EpiDeploymentPackage -SasUrl $sasUrl -Path ./${{ needs.version.outputs.packageName }}
+          Start-EpiDeployment -DeploymentPackage "${{ needs.version.outputs.packageName }}" -TargetEnvironment $env:DXP_ENVIRONMENT -DirectDeploy -Wait -Verbose
